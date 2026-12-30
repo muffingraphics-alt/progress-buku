@@ -1,0 +1,23 @@
+plugins { id 'com.android.application' }
+def env = { String key -> (System.getenv(key) ?: '').replace('\\','\\\\').replace('"','\\"') }
+android {
+  namespace 'id.muffingraphics.muffinflow'
+  compileSdk 35
+  defaultConfig {
+    applicationId 'id.muffingraphics.muffinflow'
+    minSdk 26
+    targetSdk 35
+    versionCode 1
+    versionName '0.1.0'
+    buildConfigField 'String','FIREBASE_API_KEY','"' + env('MF_FIREBASE_API_KEY') + '"'
+    buildConfigField 'String','FIREBASE_APP_ID','"' + env('MF_FIREBASE_APP_ID') + '"'
+    buildConfigField 'String','FIREBASE_SENDER_ID','"' + env('MF_FIREBASE_SENDER_ID') + '"'
+    buildConfigField 'String','FIREBASE_PROJECT_ID','"' + env('MF_FIREBASE_PROJECT_ID') + '"'
+  }
+  buildFeatures { buildConfig true }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+  implementation platform('com.google.firebase:firebase-bom:33.16.0')
+  implementation 'com.google.firebase:firebase-messaging'
+}
