@@ -1,0 +1,37 @@
+name: Build MuffinFlow Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/muffinflow-android-apk]
+    paths:
+      - 'android/**'
+      - '.github/workflows/build-android-apk.yml'
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Build debug APK
+        working-directory: android
+        env:
+          MF_FIREBASE_API_KEY: ${{ secrets.MF_FIREBASE_API_KEY }}
+          MF_FIREBASE_APP_ID: ${{ secrets.MF_FIREBASE_APP_ID }}
+          MF_FIREBASE_SENDER_ID: ${{ secrets.MF_FIREBASE_SENDER_ID }}
+          MF_FIREBASE_PROJECT_ID: ${{ secrets.MF_FIREBASE_PROJECT_ID }}
+        run: gradle --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MuffinFlow-Android-debug-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
