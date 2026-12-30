@@ -1,19 +1,27 @@
-# MuffinFlow Android APK — preview v0.1.0
+# MuffinFlow Android v0.2.0 (preview / internal testing)
 
-Android WebView client for the existing MuffinFlow Google Apps Script application. The production website, PWA and Google Sheets are unchanged. APK build recipe: GitHub Actions > Build MuffinFlow Android APK > Run workflow > download the workflow artifact (debug APK).
+APK built in GitHub Actions: `.github/workflows/build-android-apk.yml`. GitHub build artifact contains **debug APK**, not production release.
 
-## Included
-- JavaScript/WebView and persistent cookies for existing MuffinFlow login.
-- File chooser for Ammy Excel / Word import; downloads, Android back handling and FCM deep links.
-- Android 13+ notification permission and optional Firebase Messaging SDK.
+## Android UI fix
+- Uses the existing official MuffinFlow cupcake icon from `install/icon-512.png`.
+- Branded app loading screen, system status/navigation bar contrast and safe-area padding.
+- Uses the same Google Apps Script URL, roles, sessions and live spreadsheet.
+- File upload support, back navigation, downloads and deep-link routing are retained.
+- Does NOT replace or modify live Google Apps Script/Sheets.
 
-## IMPORTANT: FCM is not connected to the live backend yet
-- Without a Firebase project configured, the app is a WebView APK without native push.
-- Even with Firebase project configuration, receiving actual team notifications REQUIRES authenticated binding of Android FCM token to MuffinFlow account, then server-side FCM HTTP v1 dispatch for chat, production and confirmations. PWA Web Push subscriptions cannot be reused directly.
-- Current code stores pending token locally but intentionally does NOT send it unauthenticated or expose it to arbitrary websites.
-- Firebase Android config values in GitHub Actions secrets: MF_FIREBASE_API_KEY, MF_FIREBASE_APP_ID, MF_FIREBASE_SENDER_ID, MF_FIREBASE_PROJECT_ID. Keep service-account private keys solely on a trusted backend, NEVER in Android APK or public GitHub.
-- An APK alone cannot promise truly instant delivery; Android power restrictions, network state and FCM delivery still apply.
-- This is a **debug signed** APK for trial only, not a signed production release.
-- Test Google Apps Script login, chat, upload, exports, all Redaksi/Promosi roles and notification routing on physical Android device before rollout.
+## Important limitations
+- Google's "This application was created by a Google Apps Script user" banner is rendered by the Google-hosted web app. A WebView APK does not remove it legitimately. To eliminate the banner permanently, serve the UI on an application-controlled HTTPS origin and connect to a correctly authenticated server API. This is a larger, security-sensitive redesign.
+- Web screens themselves remain the existing MuffinFlow HTML. Responsive refinements of their controls must be made in MuffinFlow.html; this Android version improves system bars and launch experience.
+- Firebase Cloud Messaging delivery is NOT enabled in live production. FCM requires per-account token registration after authenticated sign-in and secure server-side FCM HTTP v1 delivery. The Android permission is separate from Chrome. Deleting Chrome browsing data does not revoke Android's app notification permission, but clearing app data or uninstalling resets app state and tokens.
+- Never embed a Firebase service-account private key in GitHub public code, an APK, or a client JS file.
+- FCM delivery is usually prompt, but no guarantee of zero delay due to offline devices and battery restrictions.
 
-The source ZIP distributed with this project includes a slightly more detailed WebView implementation and setup instructions.
+## Trial
+1. GitHub Actions `Build MuffinFlow Android APK` -> successful run -> download `MuffinFlow-Android-debug-APK`.
+2. Install on one Android test phone and log in with a test account.
+3. Check dashboards, mobile scrolling, login persistence, Excel and Word upload, chat, production update, confirmations and downloads.
+4. Review keyboard open/close and navigation-bar spacing on gesture and 3-button modes.
+5. Do not interpret "Allow notifications" as proof of FCM delivery until backend integration exists.
+6. Before distributing to office, configure Firebase, security review token ownership, test pushes to two separate team accounts, verify notification deep links, and produce a separately signed release APK with a protected signing key.
+
+This app is for an internal pilot, not production-ready push notifications.
